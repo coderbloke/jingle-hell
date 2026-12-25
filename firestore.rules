@@ -1,0 +1,251 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// 1. Collection `saved_runs/{ownerId}` (ID: Firebase Auth UID)
+//    - ownerId: string (required, immutable, == ownerId, size <= 128)
+//    - personaId: string (required, enum of 5 personas, size <= 40)
+//    - mechanicsMode: string (required, enum: cozy|festive|meltdown, size <= 20)
+//    - spiceLevel: string (required, enum: cinnamon|gluhwein|palinka, size <= 20)
+//    - act: int (required, 1..5)
+//    - sanity: int (required, 0..999)
+//    - maxSanity: int (required, 1..999, sanity <= maxSanity)
+//    - budget: int (required, 0..99999)
+//    - warmthCompass: int (required, -100..100)
+//    - runStateJson: string (required, 1..60000 chars)
+//    - updatedAt: string (required, ISO-8601 timestamp, 1..40 chars)
+//
+// 2. Collection `player_collections/{ownerId}` (ID: Firebase Auth UID)
+//    - ownerId: string (required, immutable, == ownerId, size <= 128)
+//    - displayName: string (required, 1..60 chars)
+//    - unlockedEndings: list (required, unique strings, size <= 30)
+//    - unlockedBadges: list (required, unique strings, size <= 40)
+//    - totalRuns: int (required, 0..100000)
+//    - victories: int (required, 0..100000, victories <= totalRuns)
+//    - bestScore: int (required, 0..1000000)
+//    - updatedAt: string (required, ISO-8601 timestamp, 1..40 chars)
+//
+// 3. Collection `leaderboard_entries/{entryId}` (Auto-ID; public game scores, zero private PII)
+//    - ownerId: string (required, immutable, == request.auth.uid, size <= 128)
+//    - isPublic: bool (required, immutable, must be true)
+//    - displayName: string (required, 1..40 chars)
+//    - personaId: string (required, enum of 5 personas)
+//    - mechanicsMode: string (required, enum: cozy|festive|meltdown)
+//    - spiceLevel: string (required, enum: cinnamon|gluhwein|palinka)
+//    - endingId: string (required, enum of 6 endings)
+//    - victory: bool (required)
+//    - score: int (required, 0..100000)
+//    - wholesomeScore: int (required, 0..100000)
+//    - chaosScore: int (required, 0..100000)
+//    - badgesCount: int (required, 0..40)
+//    - createdAt: string (required, immutable, ISO-8601 timestamp, 1..40 chars)
+//
+// Access Matrix:
+// - `saved_runs/{ownerId}` -> get/delete: owner only; list: owner-filtered only; create/update: owner only with strict schema & immutable ownerId.
+// - `player_collections/{ownerId}` -> get/delete: owner only; list: owner-filtered only; create/update: owner only with strict schema & immutable ownerId.
+// - `leaderboard_entries/{entryId}` -> get/list: public where isPublic == true (no PII stored); create: signed-in owner (ownerId == request.auth.uid); update: denied (immutable); delete: owner only.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidIsoTimestamp(ts) {
+      return ts is string
+        && ts.size() >= 10
+        && ts.size() <= 40
+        && ts.matches('^\\d{4}-\\d{2}-\\d{2}T.*');
+    }
+
+    function isValidPersona(p) {
+      return p in [
+        'spreadsheet_elf',
+        'cynical_introvert',
+        'bargain_hunter',
+        'golden_retriever_host',
+        'panic_buyer'
+      ];
+    }
+
+    function isValidMode(m) {
+      return m in ['cozy', 'festive', 'meltdown'];
+    }
+
+    function isValidSpice(s) {
+      return s in ['cinnamon', 'gluhwein', 'palinka'];
+    }
+
+    function isValidEnding(e) {
+      return e in [
+        'cozy_legend',
+        'grinch_survived',
+        'bankrupt_saint',
+        'zen_master',
+        'midnight_miracle',
+        'burnout_nap'
+      ];
+    }
+
+    function isValidSavedRun(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'personaId',
+          'mechanicsMode',
+          'spiceLevel',
+          'act',
+          'sanity',
+          'maxSanity',
+          'budget',
+          'warmthCompass',
+          'runStateJson',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'personaId',
+          'mechanicsMode',
+          'spiceLevel',
+          'act',
+          'sanity',
+          'maxSanity',
+          'budget',
+          'warmthCompass',
+          'runStateJson',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && isValidPersona(data.personaId)
+        && isValidMode(data.mechanicsMode)
+        && isValidSpice(data.spiceLevel)
+        && data.act is int && data.act >= 1 && data.act <= 5
+        && data.maxSanity is int && data.maxSanity >= 1 && data.maxSanity <= 999
+        && data.sanity is int && data.sanity >= 0 && data.sanity <= data.maxSanity
+        && data.budget is int && data.budget >= 0 && data.budget <= 99999
+        && data.warmthCompass is int && data.warmthCompass >= -100 && data.warmthCompass <= 100
+        && data.runStateJson is string && data.runStateJson.size() >= 2 && data.runStateJson.size() <= 60000
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidPlayerCollection(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'displayName',
+          'unlockedEndings',
+          'unlockedBadges',
+          'totalRuns',
+          'victories',
+          'bestScore',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'displayName',
+          'unlockedEndings',
+          'unlockedBadges',
+          'totalRuns',
+          'victories',
+          'bestScore',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.unlockedEndings is list
+        && data.unlockedEndings.size() <= 30
+        && data.unlockedEndings.toSet().size() == data.unlockedEndings.size()
+        && data.unlockedBadges is list
+        && data.unlockedBadges.size() <= 40
+        && data.unlockedBadges.toSet().size() == data.unlockedBadges.size()
+        && data.totalRuns is int && data.totalRuns >= 0 && data.totalRuns <= 100000
+        && data.victories is int && data.victories >= 0 && data.victories <= data.totalRuns
+        && data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 1000000
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'isPublic',
+          'displayName',
+          'personaId',
+          'mechanicsMode',
+          'spiceLevel',
+          'endingId',
+          'victory',
+          'score',
+          'wholesomeScore',
+          'chaosScore',
+          'badgesCount',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'isPublic',
+          'displayName',
+          'personaId',
+          'mechanicsMode',
+          'spiceLevel',
+          'endingId',
+          'victory',
+          'score',
+          'wholesomeScore',
+          'chaosScore',
+          'badgesCount',
+          'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.isPublic is bool && data.isPublic == true
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && isValidPersona(data.personaId)
+        && isValidMode(data.mechanicsMode)
+        && isValidSpice(data.spiceLevel)
+        && isValidEnding(data.endingId)
+        && data.victory is bool
+        && data.score is int && data.score >= 0 && data.score <= 100000
+        && data.wholesomeScore is int && data.wholesomeScore >= 0 && data.wholesomeScore <= 100000
+        && data.chaosScore is int && data.chaosScore >= 0 && data.chaosScore <= 100000
+        && data.badgesCount is int && data.badgesCount >= 0 && data.badgesCount <= 40
+        && isValidIsoTimestamp(data.createdAt);
+    }
+
+    match /saved_runs/{ownerId} {
+      allow get: if isOwner(ownerId);
+      allow list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(ownerId)
+        && request.resource.data.ownerId == ownerId
+        && isValidSavedRun(request.resource.data);
+      allow update: if isOwner(ownerId)
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidSavedRun(request.resource.data);
+      allow delete: if isOwner(ownerId);
+    }
+
+    match /player_collections/{ownerId} {
+      allow get: if isOwner(ownerId);
+      allow list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(ownerId)
+        && request.resource.data.ownerId == ownerId
+        && isValidPlayerCollection(request.resource.data);
+      allow update: if isOwner(ownerId)
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidPlayerCollection(request.resource.data);
+      allow delete: if isOwner(ownerId);
+    }
+
+    match /leaderboard_entries/{entryId} {
+      allow get, list: if resource.data.isPublic == true;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidLeaderboardEntry(request.resource.data);
+      allow update: if false;
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}

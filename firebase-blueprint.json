@@ -1,0 +1,229 @@
+{
+  "entities": {
+    "SavedRun": {
+      "title": "SavedRun",
+      "description": "Mid-run cloud save snapshot owned by a single authenticated player, keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player who owns this saved run.",
+          "maxLength": 128
+        },
+        "personaId": {
+          "type": "string",
+          "description": "Selected playable persona identifier.",
+          "maxLength": 40
+        },
+        "mechanicsMode": {
+          "type": "string",
+          "description": "Selected mechanics mode (cozy, festive, meltdown).",
+          "maxLength": 20
+        },
+        "spiceLevel": {
+          "type": "string",
+          "description": "Selected comedy spice level (cinnamon, gluhwein, palinka).",
+          "maxLength": 20
+        },
+        "act": {
+          "type": "integer",
+          "description": "Current Act number (1 to 5)."
+        },
+        "sanity": {
+          "type": "integer",
+          "description": "Current Sanity meter value."
+        },
+        "maxSanity": {
+          "type": "integer",
+          "description": "Maximum Sanity meter value."
+        },
+        "budget": {
+          "type": "integer",
+          "description": "Current Budget value."
+        },
+        "warmthCompass": {
+          "type": "integer",
+          "description": "Current Warmth vs Cynicism compass value (-100 to 100)."
+        },
+        "runStateJson": {
+          "type": "string",
+          "description": "Serialized JSON snapshot of the active run state for cloud resume.",
+          "maxLength": 60000
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last save.",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "ownerId",
+        "personaId",
+        "mechanicsMode",
+        "spiceLevel",
+        "act",
+        "sanity",
+        "maxSanity",
+        "budget",
+        "warmthCompass",
+        "runStateJson",
+        "updatedAt"
+      ]
+    },
+    "PlayerCollection": {
+      "title": "PlayerCollection",
+      "description": "Persistent gallery of unlocked NYE endings, silly badges, and career stats for an authenticated player.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player.",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name shown in their profile.",
+          "maxLength": 60
+        },
+        "unlockedEndings": {
+          "type": "array",
+          "description": "List of unlocked NYE ending IDs.",
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "unlockedBadges": {
+          "type": "array",
+          "description": "List of unlocked silly badge IDs.",
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "totalRuns": {
+          "type": "integer",
+          "description": "Total completed or attempted runs."
+        },
+        "victories": {
+          "type": "integer",
+          "description": "Total runs that survived to Jan 1 midnight."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Best holiday survival score achieved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last update.",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "unlockedEndings",
+        "unlockedBadges",
+        "totalRuns",
+        "victories",
+        "bestScore",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public run record submitted to the global multi-category leaderboard (no private PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the submitting player.",
+          "maxLength": 128
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Public visibility flag for leaderboard queries."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public player nickname shown on leaderboard.",
+          "maxLength": 40
+        },
+        "personaId": {
+          "type": "string",
+          "description": "Persona used during the run.",
+          "maxLength": 40
+        },
+        "mechanicsMode": {
+          "type": "string",
+          "description": "Mechanics mode (cozy, festive, meltdown).",
+          "maxLength": 20
+        },
+        "spiceLevel": {
+          "type": "string",
+          "description": "Comedy spice level (cinnamon, gluhwein, palinka).",
+          "maxLength": 20
+        },
+        "endingId": {
+          "type": "string",
+          "description": "Achieved New Year's Eve ending ID.",
+          "maxLength": 40
+        },
+        "victory": {
+          "type": "boolean",
+          "description": "Whether the player survived through Act V."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Overall Holiday Survival Score."
+        },
+        "wholesomeScore": {
+          "type": "integer",
+          "description": "Wholesome/Warmth category score."
+        },
+        "chaosScore": {
+          "type": "integer",
+          "description": "Chaos/Cynicism category score."
+        },
+        "badgesCount": {
+          "type": "integer",
+          "description": "Number of silly badges earned in this run."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp when the run was submitted.",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "ownerId",
+        "isPublic",
+        "displayName",
+        "personaId",
+        "mechanicsMode",
+        "spiceLevel",
+        "endingId",
+        "victory",
+        "score",
+        "wholesomeScore",
+        "chaosScore",
+        "badgesCount",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/saved_runs/{ownerId}": {
+      "schema": "SavedRun",
+      "description": "Owner-only mid-run cloud save document keyed by Firebase Auth UID."
+    },
+    "/player_collections/{ownerId}": {
+      "schema": "PlayerCollection",
+      "description": "Owner-only gallery of unlocked endings, badges, and run statistics."
+    },
+    "/leaderboard_entries/{entryId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Publicly readable, owner-writable global leaderboard entries filterable by mechanics mode and category."
+    }
+  }
+}

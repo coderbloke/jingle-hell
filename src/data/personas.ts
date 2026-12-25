@@ -1,0 +1,242 @@
+import type { PersonaDefinition, PersonaId } from '../types/game';
+
+export const PERSONAS: Record<PersonaId, PersonaDefinition> = {
+  spreadsheet_elf: {
+    id: 'spreadsheet_elf',
+    name: { en: 'The Spreadsheet Elf', hu: 'Excel-Manó' },
+    subtitle: { en: 'Organizational Perfectionist', hu: 'Szervezési Perfekcionista' },
+    description: {
+      en: 'Masters card draw, Organized composure loops, and color-coded contingency plans — until one crooked ribbon ruins everything.',
+      hu: 'A laphúzás, Rendszerezett védelem és színkódolt B-tervek mestere — amíg egy ferde masni össze nem dönti a világot.',
+    },
+    portrait: '/art/persona_spreadsheet_elf.jpg',
+    maxSanity: 68,
+    startingBudget: 75,
+    startingSpirit: 62,
+    startingHarmony: 65,
+    startingOrganization: 85,
+    startingWarmthCompass: 5,
+    starterKeepsakeId: 'master_spreadsheet',
+    starterDeckIds: [
+      'color_coded_checklist',
+      'color_coded_checklist',
+      'emergency_scotch_tape',
+      'emergency_scotch_tape',
+      'delegate_to_cousin',
+      'fake_phone_call',
+      'genuine_hug',
+      'polite_empty_nod',
+      'espresso_sprint',
+    ],
+    quips: {
+      start: {
+        en: 'Row 42 says we have 14 minutes to enjoy Christmas. Let’s stay on schedule!',
+        hu: 'A 42-es sor szerint 14 percünk van élvezni a karácsonyt. Tartsuk az ütemtervet!',
+      },
+      crit: {
+        en: 'Pivot table updated! Chaos neutralized!',
+        hu: 'Pivot tábla frissítve! Káosz semlegesítve!',
+      },
+      lowSanity: {
+        en: 'THE RIBBON IS CROOKED AND SOMEONE DELETED COLUMN G!',
+        hu: 'FERDE A MASNI ÉS VALAKI KITÖRÖLTE A G OSZLOPOT!',
+      },
+      victory: {
+        en: 'Zero missed gifts. 99.4% festive efficiency. Time for cocoa.',
+        hu: 'Nulla elfelejtett ajándék. 99,4%-os ünnepi hatékonyság. Jöhet a kakaó.',
+      },
+    },
+  },
+  cynical_introvert: {
+    id: 'cynical_introvert',
+    name: { en: 'The Cynical Introvert', hu: 'Cinikus Introvertált' },
+    subtitle: { en: 'Social-Battery Guardian', hu: 'Szociális Akku-Őr' },
+    description: {
+      en: 'Wields thick Composure shields, razor-sharp Snark counters, and pantry escapes — yet secretly melts when a pet appears.',
+      hu: 'Vastag Higgadtság pajzsok, borotvaéles irónia és spájz-menekülések bajnoka — de titokban elolvad egy kisállattól.',
+    },
+    portrait: '/art/persona_cynical_introvert.jpg',
+    maxSanity: 72,
+    startingBudget: 70,
+    startingSpirit: 50,
+    startingHarmony: 55,
+    startingOrganization: 65,
+    startingWarmthCompass: -18,
+    starterKeepsakeId: 'introvert_earplugs',
+    starterDeckIds: [
+      'fake_phone_call',
+      'fake_phone_call',
+      'polite_empty_nod',
+      'polite_empty_nod',
+      'dissociate_pantry',
+      'deadpan_eyebrow',
+      'pet_dog_under_table',
+      'change_topic_weather',
+      'blame_the_cat',
+    ],
+    quips: {
+      start: {
+        en: 'Social battery at 31%. If anyone says "mandatory fun," I am hiding with the cat.',
+        hu: 'Szociális akku 31%-on. Ha bárki kimondja, hogy „kötelező csapatépítés”, elbújok a macskával.',
+      },
+      crit: {
+        en: 'Deadpan silence hits harder than any carol.',
+        hu: 'A halálos csend nagyobbat üt bármely karácsonyi dalnál.',
+      },
+      lowSanity: {
+        en: 'Too many hugs. Too much small talk. Need dark room immediately.',
+        hu: 'Túl sok ölelés. Túl sok csevegés. Azonnal sötét szobát kérek.',
+      },
+      victory: {
+        en: 'Survived December. Nobody noticed I left the party at 9:15 PM.',
+        hu: 'Túléltem a decembert. Senki nem vette észre, hogy 21:15-kor leléptem.',
+      },
+    },
+  },
+  bargain_hunter: {
+    id: 'bargain_hunter',
+    name: { en: 'The Bargain Hunter', hu: 'Akcióvadász' },
+    subtitle: { en: 'Coupon & Budget Wizard', hu: 'Kupon- és Büdzsé-Varázsló' },
+    description: {
+      en: 'Generates Budget during battles, gets 25% off at Gift Shops, and defeats festive capitalism with receipts and DIY genius.',
+      hu: 'Harc közben is pénzt termel, 25% kedvezményt kap a boltokban, és blokkokkal meg kézműves trükkökkel győzi le az ünnepi túlárazást.',
+    },
+    portrait: '/art/persona_bargain_hunter.jpg',
+    maxSanity: 66,
+    startingBudget: 110,
+    startingSpirit: 58,
+    startingHarmony: 62,
+    startingOrganization: 72,
+    startingWarmthCompass: 0,
+    starterKeepsakeId: 'golden_coupon_binder',
+    starterDeckIds: [
+      'diy_mason_jar',
+      'diy_mason_jar',
+      'compare_prices_3am',
+      'compare_prices_3am',
+      'return_with_receipt',
+      'polite_empty_nod',
+      'fake_phone_call',
+      'lucky_lentil_spoon',
+      'emergency_scotch_tape',
+    ],
+    quips: {
+      start: {
+        en: 'Never pay full December retail. I have three loyalty apps and a laminated coupon.',
+        hu: 'Soha ne fizess teljes decemberi árat! Három hűségappom és laminált kuponom van.',
+      },
+      crit: {
+        en: '40% off AND free shipping?! Pure dopamine!',
+        hu: '40% kedvezmény ÉS ingyenes szállítás?! Tiszta dopamin!',
+      },
+      lowSanity: {
+        en: 'They raised the price BEFORE the "50% sale"!! Outrageous!!',
+        hu: 'Megemelték az árat az „50%-os akció” ELŐTT!! Felháborító!!',
+      },
+      victory: {
+        en: 'Under budget, zero debt, and everyone loved the mason jars!',
+        hu: 'Büdzsén belül, nulla tartozás, és mindenki imádta a befőttesüvegeket!',
+      },
+    },
+  },
+  golden_retriever_host: {
+    id: 'golden_retriever_host',
+    name: { en: 'The Golden Retriever Host', hu: 'Aranyszívű Házigazda' },
+    subtitle: { en: 'Warmth & Hospitality Powerhouse', hu: 'Melegség és Vendégszeretet Bajnok' },
+    description: {
+      en: 'Stacks Cozy Glow, heals Sanity, disarms feuding relatives with genuine warmth and freshly baked bejgli.',
+      hu: 'Halmozza a Kuckózós Ragyogást, gyógyítja az Épelméjűséget, és őszinte melegséggel meg friss bejglivel békíti ki a rokonokat.',
+    },
+    portrait: '/art/persona_golden_host.jpg',
+    maxSanity: 76,
+    startingBudget: 65,
+    startingSpirit: 82,
+    startingHarmony: 85,
+    startingOrganization: 60,
+    startingWarmthCompass: 22,
+    starterKeepsakeId: 'grandmas_apron',
+    starterDeckIds: [
+      'genuine_hug',
+      'genuine_hug',
+      'share_last_cookie',
+      'share_last_cookie',
+      'quiet_snow_walk',
+      'warm_cocoa_refill',
+      'gluhwein_buff',
+      'change_topic_weather',
+      'szenteste_sparkler',
+    ],
+    quips: {
+      start: {
+        en: 'Who wants extra cinnamon, fresh bejgli, and a hug?! Everyone? Yay!',
+        hu: 'Ki kér extra fahéjat, friss bejglit és egy ölelést?! Mindenki? Juhú!',
+      },
+      crit: {
+        en: 'Radical kindness strikes right in the feels!',
+        hu: 'A feltétel nélküli kedvesség egyenesen a szívbe talál!',
+      },
+      lowSanity: {
+        en: 'Wait... am I allowed to sit down for five minutes too?',
+        hu: 'Várjatok... nekem is szabad leülni öt percre?',
+      },
+      victory: {
+        en: 'Full hearts, warm mugs, and happy tears all around!',
+        hu: 'Tele szívek, meleg bögrék és boldog könnyek mindenhol!',
+      },
+    },
+  },
+  panic_buyer: {
+    id: 'panic_buyer',
+    name: { en: 'The Last-Minute Panic Buyer', hu: 'Utolsó Pillanatos Pánikvásárló' },
+    subtitle: { en: 'Dec 23 Adrenaline Improvisor', hu: 'Dec. 23-i Adrenalin-Improvizátor' },
+    description: {
+      en: 'Starts with a Holiday Curse already in deck — and turns every Curse and gas-station candle into explosive high-risk plays!',
+      hu: 'Eleve egy Ünnepi Átokkal kezd — és minden Átkot meg benzinkutas gyertyát robbanékony improvizációvá alakít!',
+    },
+    portrait: '/art/persona_panic_buyer.jpg',
+    maxSanity: 66,
+    startingBudget: 85,
+    startingSpirit: 56,
+    startingHarmony: 55,
+    startingOrganization: 40,
+    startingWarmthCompass: -8,
+    starterKeepsakeId: 'dec23_receipt_roll',
+    starterDeckIds: [
+      'gas_station_candle',
+      'gas_station_candle',
+      'microwave_bejgli',
+      'blame_the_cat',
+      'emergency_regift_toss',
+      'fake_phone_call',
+      'genuine_hug',
+      'polite_empty_nod',
+      'curse_tangled_ribbon',
+    ],
+    quips: {
+      start: {
+        en: 'Wait, Christmas is TOMORROW?! No problem, the gas station is open 24/7!',
+        hu: 'Várj, a karácsony HOLNAP van?! Semmi gond, a benzinkút 0–24-es!',
+      },
+      crit: {
+        en: 'Pure improvised chaos — and somehow they LOVED IT!',
+        hu: 'Tiszta improvizált káosz — és valahogy IMÁDTÁK!',
+      },
+      lowSanity: {
+        en: 'I wrapped a toaster in aluminum foil and called it minimalist!',
+        hu: 'Alufóliába csomagoltam egy kenyérpirítót, és ráfogtam, hogy minimalista!',
+      },
+      victory: {
+        en: 'Pulled it off at 11:59 PM again. Never doubt December adrenaline!',
+        hu: 'Megint 23:59-kor húztam be. Soha ne kételkedj a decemberi adrenalinban!',
+      },
+    },
+  },
+};
+
+export const PERSONA_LIST: PersonaDefinition[] = [
+  PERSONAS.spreadsheet_elf,
+  PERSONAS.cynical_introvert,
+  PERSONAS.bargain_hunter,
+  PERSONAS.golden_retriever_host,
+  PERSONAS.panic_buyer,
+];
