@@ -9,8 +9,9 @@ coverage/
 *.map
 *.d.ts
 *.tsbuildinfo
-src/
-tests/
+/src/
+/public/
+/tests/
 project_plan.md
 README.md
 eslint.config.js
